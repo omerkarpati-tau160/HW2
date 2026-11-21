@@ -1,8 +1,8 @@
 package il.ac.tau.cs.software1.bigram;
-
+import java.io.BufferedReader;
+import java.io.FileReader;
 import java.io.IOException;
 import java.util.Locale;
-
 public class BigramModel {
     public static final int MAX_VOCABULARY_SIZE = 14500;
     public static final String VOC_FILE_SUFFIX = ".voc";
@@ -80,8 +80,39 @@ public class BigramModel {
      */
     public String[] buildVocabularyIndex(String fileName) throws IOException { // Question 1
         // TODO: implement
-        return null;
+        String[] vocabulary = new String[MAX_VOCABULARY_SIZE];
+        int size = 0;
+        BufferedReader reader = new BufferedReader(new FileReader(fileName));
+        String line;
+        while ((line = reader.readLine()) != null){
+            String[] tokens = line.trim().split("\\s+");
+            for (String token : tokens) {
+            String word = normalizeWord(token);
+            if (word != null && size < MAX_VOCABULARY_SIZE
+                    && indexInPrefix(vocabulary, size, word) == ELEMENT_NOT_FOUND) {
+                vocabulary[size] = word;
+                size++;
+                }
+            }
+        }
+        reader.close();
+
+        String[] result = new String[size];
+        for (int i = 0; i < size; i++) {
+            result[i] = vocabulary[i];
+        }
+        return result;
     }
+    // Like findIndex, but looks only at the first "length" 
+    // cells of the array
+    private static int indexInPrefix(String[] array, int length, String word) {
+    for (int i = 0; i < length; i++) {
+        if (word.equals(array[i])) {
+            return i;
+        }
+    }
+    return ELEMENT_NOT_FOUND;
+}
 
     /*
      * @post: mVocabulary = prev(mVocabulary)
