@@ -84,14 +84,14 @@ public class BigramModel {
         int size = 0;
         BufferedReader reader = new BufferedReader(new FileReader(fileName));
         String line;
-        while ((line = reader.readLine()) != null){
+        while ((line = reader.readLine()) != null && size < MAX_VOCABULARY_SIZE) {
             String[] tokens = line.trim().split("\\s+");
             for (String token : tokens) {
-            String word = normalizeWord(token);
-            if (word != null && size < MAX_VOCABULARY_SIZE
+                String word = normalizeWord(token);
+                if (word != null && size < MAX_VOCABULARY_SIZE
                     && indexInPrefix(vocabulary, size, word) == ELEMENT_NOT_FOUND) {
-                vocabulary[size] = word;
-                size++;
+                    vocabulary[size] = word;
+                    size++;
                 }
             }
         }
@@ -119,8 +119,22 @@ public class BigramModel {
      * @post: mBigramCounts = prev(mBigramCounts)
      */
     public int[][] buildCountsArray(String fileName, String[] vocabulary) throws IOException { // Question 2
-        // TODO: implement
-        return null;
+        int[][] counts = new int[vocabulary.length][vocabulary.length];
+        BufferedReader reader = new BufferedReader(new FileReader(fileName));
+        String line;
+        while ((line = reader.readLine()) != null){
+            int prev = ELEMENT_NOT_FOUND;   // index of the previous word in the line, or -1 if there is no previous word
+            String[] tokens = line.trim().split("\\s+");
+            for (String token : tokens){
+                int curr = findIndex(vocabulary, normalizeWord(token));
+                if (curr != ELEMENT_NOT_FOUND && prev != ELEMENT_NOT_FOUND){
+                    counts[prev][curr]++;
+                }
+                prev = curr;
+            }
+        }
+        reader.close();
+        return counts;
     }
 
     /*
