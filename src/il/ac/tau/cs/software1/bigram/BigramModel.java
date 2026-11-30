@@ -1,6 +1,8 @@
 package il.ac.tau.cs.software1.bigram;
 import java.io.BufferedReader;
+import java.io.BufferedWriter;
 import java.io.FileReader;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.util.Locale;
 public class BigramModel {
@@ -112,7 +114,7 @@ public class BigramModel {
         }
     }
     return ELEMENT_NOT_FOUND;
-}
+    }
 
     /*
      * @post: mVocabulary = prev(mVocabulary)
@@ -142,14 +144,54 @@ public class BigramModel {
      * @pre: fileName is a legal file path
      */
     public void saveModel(String fileName) throws IOException { // Question 3
-        // TODO: implement
+        BufferedWriter vocwriter = new BufferedWriter(new FileWriter(fileName + VOC_FILE_SUFFIX));
+        vocwriter.write(mVocabulary.length + " words" + System.lineSeparator());
+        for (int i = 0; i < mVocabulary.length; i++) {
+            vocwriter.write(i + "," + mVocabulary[i] + System.lineSeparator());
+        }
+        vocwriter.close();
+
+        BufferedWriter countswriter = new BufferedWriter(new FileWriter(fileName + COUNTS_FILE_SUFFIX));
+        for (int i = 0; i < mBigramCounts.length; i++) {
+            for (int j = 0; j < mBigramCounts[i].length; j++) {
+                if (mBigramCounts[i][j] != 0){
+                    countswriter.write(i + "," + j + ":" + mBigramCounts[i][j] + System.lineSeparator());
+                }
+            }
+        }
+        countswriter.close();
     }
 
     /*
      * @pre: fileName is a legal file path
      */
     public void loadModel(String fileName) throws IOException { // Question 4
-        // TODO: implement
+        BufferedReader vocReader = new BufferedReader(new FileReader(fileName + VOC_FILE_SUFFIX));
+        String header = vocReader.readLine();
+        int size = Integer.parseInt(header.substring(0, header.indexOf(' ')));
+        String[] vocabulary = new String[size];
+        for (int i = 0; i < size; i++) {
+            String line = vocReader.readLine();
+            int comma = line.indexOf(',');
+            int index = Integer.parseInt(line.substring(0, comma));
+            vocabulary[index] = line.substring(comma + 1);
+        }
+        vocReader.close();
+
+        int[][] counts = new int[size][size];
+        BufferedReader countsReader = new BufferedReader(new FileReader(fileName + COUNTS_FILE_SUFFIX));
+        String line;
+        while ((line = countsReader.readLine()) != null) {
+            int comma = line.indexOf(',');
+            int colon = line.indexOf(':');
+            int i = Integer.parseInt(line.substring(0, comma));
+            int j = Integer.parseInt(line.substring(comma + 1, colon));
+            counts[i][j] = Integer.parseInt(line.substring(colon + 1));
+        }
+        countsReader.close();
+
+        mVocabulary = vocabulary;
+        mBigramCounts = counts;
     }
 
     /*
@@ -159,8 +201,21 @@ public class BigramModel {
      * @post: if sentence is probable, according to the model, $ret = true, else, $ret = false
      */
     public boolean isLegalSentence(String sentence) { // Question 5
-        // TODO: implement
-        return false;
+        if (sentence.isEmpty()) {
+            return true;
+        }
+        String[] words = sentence.split(" ");
+
+        if (words.length == 1) {
+            return getWordIndex(words[0]) != ELEMENT_NOT_FOUND;
+        }
+
+        for (int i = 0; i < words.length - 1; i++) {
+            if (getBigramCount(words[i], words[i + 1]) == 0) {
+                return false;
+            }
+        }
+        return true;
     }
 
     ///////////////////////////////////////////////////////////////////////////
